@@ -1,11 +1,15 @@
 :root {
     /* Default Theme Variables */
-    --primary-color: #007AFF; /* iOS Blue */
+    --primary-color: #007AFF;
+    /* iOS Blue */
     --text-color: #000000;
-    --bg-color: #f2f2f7; /* iOS Light Gray */
-    --header-bg: rgba(255, 0, 0, 0.85); /* Red background as requested */
+    --bg-color: #f2f2f7;
+    /* iOS Light Gray */
+    --header-bg: rgba(255, 0, 0, 0.85);
+    /* Red background as requested */
     --header-text: #ffffff;
-    --bold-text: #ff0000; /* Red bold text */
+    --bold-text: #ff0000;
+    /* Red bold text */
     --font-size: 16px;
     --card-bg: rgba(255, 255, 255, 0.7);
     --glass-border: rgba(255, 255, 255, 0.5);
@@ -24,7 +28,8 @@ body {
     background-color: var(--bg-color);
     color: var(--text-color);
     font-size: var(--font-size);
-    overflow: hidden; /* Prevent body scroll, handle in containers */
+    overflow: hidden;
+    /* Prevent body scroll, handle in containers */
     height: 100vh;
     width: 100vw;
 }
@@ -50,7 +55,8 @@ body {
 
 /* --- Home View --- */
 #home-view {
-    padding: 80px 20px 100px; /* Space for header and bottom area */
+    padding: 80px 20px 100px;
+    /* Space for header and bottom area */
     overflow-y: auto;
     align-items: center;
     justify-content: center;
@@ -99,14 +105,17 @@ body {
     overflow-y: auto;
     position: relative;
     scroll-behavior: smooth;
-    padding-top: 80px; /* Space for header */
-    padding-bottom: 100px; /* Space for home button */
+    padding-top: 80px;
+    /* Space for header */
+    padding-bottom: 100px;
+    /* Space for home button */
 }
 
 .page {
     padding: 20px;
     min-height: 100%;
-    display: none; /* Hidden by default, JS toggles active one */
+    display: none;
+    /* Hidden by default, JS toggles active one */
     animation: fadeIn 0.4s ease;
 }
 
@@ -135,7 +144,7 @@ body {
     color: var(--header-text);
     padding: 12px 24px;
     border-radius: 50px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
     z-index: 100;
     display: flex;
     align-items: center;
@@ -171,13 +180,14 @@ body {
     width: 60px;
     height: 60px;
     border-radius: 50%;
-    background: rgba(0, 122, 255, 0.3); /* Blue transparent */
+    background: rgba(0, 122, 255, 0.3);
+    /* Blue transparent */
     border: 1px solid rgba(0, 122, 255, 0.2);
     backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
     cursor: pointer;
     transition: background 0.3s;
 }
@@ -193,10 +203,46 @@ body {
     background: rgba(255, 255, 255, 0.8);
 }
 
+/* --- Navigation Buttons --- */
+.nav-arrow-btn {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(5px);
+    border-radius: 50%;
+    display: none;
+    /* Hidden by default, shown via JS */
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--primary-color);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    z-index: 90;
+    user-select: none;
+}
+
+.nav-arrow-btn.prev {
+    left: 20px;
+}
+
+.nav-arrow-btn.next {
+    right: 20px;
+}
+
+.nav-arrow-btn:active {
+    background: white;
+    transform: translateY(-50%) scale(0.95);
+}
+
 /* --- Settings View --- */
 #settings-view {
     background: rgba(255, 255, 255, 0.95);
-    z-index: 200; /* Above everything */
+    z-index: 200;
+    /* Above everything */
     padding: 80px 20px;
 }
 
@@ -265,7 +311,7 @@ input[type="range"] {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0,0,0,0.5);
+    background: rgba(0, 0, 0, 0.5);
     z-index: 1000;
     display: flex;
     align-items: center;
@@ -287,7 +333,7 @@ input[type="range"] {
     padding: 30px;
     border-radius: 25px;
     text-align: center;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
 }
 
 .modal-title {
@@ -324,29 +370,78 @@ input[type="range"] {
 
 /* Animations */
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Swipe Animation Classes */
-.slide-left-enter { animation: slideInRight 0.3s forwards; }
-.slide-left-exit { animation: slideOutLeft 0.3s forwards; }
-.slide-right-enter { animation: slideInLeft 0.3s forwards; }
-.slide-right-exit { animation: slideOutRight 0.3s forwards; }
+.slide-left-enter {
+    animation: slideInRight 0.3s forwards;
+}
+
+.slide-left-exit {
+    animation: slideOutLeft 0.3s forwards;
+}
+
+.slide-right-enter {
+    animation: slideInLeft 0.3s forwards;
+}
+
+.slide-right-exit {
+    animation: slideOutRight 0.3s forwards;
+}
 
 @keyframes slideInRight {
-    from { transform: translateX(100%); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
 }
+
 @keyframes slideOutLeft {
-    from { transform: translateX(0); opacity: 1; }
-    to { transform: translateX(-100%); opacity: 0; }
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
 }
+
 @keyframes slideInLeft {
-    from { transform: translateX(-100%); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
 }
+
 @keyframes slideOutRight {
-    from { transform: translateX(0); opacity: 1; }
-    to { transform: translateX(100%); opacity: 0; }
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
 }
