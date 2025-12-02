@@ -1,63 +1,195 @@
-'use strict';
-
-// State
+// State Management
 const state = {
-    currentPageIndex: 0,
+    currentView: 'home', // 'home', 'reader'
+    currentPageId: null,
     settings: {
-        textColor: '#000000',
-        fontSize: 16,
-        headerColor: 'rgba(255, 0, 0, 0.85)',
-        boldColor: '#ff0000',
-        dontShowTips: false,
-        navMode: 'swipe' // 'swipe', 'buttons', 'home-swipe'
-    },
-    pages: [
-        { id: 'tselote-haymanot', title: 'ጸሎተ ሃይማኖት' },
-        { id: 'sony', title: 'ውዳሴ ማርያም ዘሰኑይ' },
-        { id: 'selus', title: 'ውዳሴ ማርያም ዘሰሉስ' },
-        { id: 'rebue', title: 'ውዳሴ ማርያም ዘረቡዕ' },
-        { id: 'hamus', title: 'ውዳሴ ማርያም ዘሐሙስ' },
-        { id: 'arbi', title: 'ውዳሴ ማርያም ዘዓርብ' },
-        { id: 'kedam', title: 'ውዳሴ ማርያም ዘቀዳሚት' },
-        { id: 'senbet', title: 'ውዳሴ ማርያም ዘሰንበት' },
-        { id: 'about', title: 'About' },
-        { id: 'mezmur', title: 'Mezmur' }
-    ]
+        language: 'geez', // 'geez', 'amharic', 'english'
+        textColor: '#1d3557',
+        fontSize: 18,
+        navMode: 'swipe', // 'swipe', 'buttons', 'home-swipe'
+        dontShowTips: false
+    }
 };
 
 // DOM Elements
-const homeView = document.getElementById('home-view');
-const readerView = document.getElementById('reader-view');
-const settingsView = document.getElementById('settings-view');
-const headerTitle = document.getElementById('header-title');
-const contentContainer = document.getElementById('content-container');
-const tipsModal = document.getElementById('tips-modal');
-const navPrevBtn = document.getElementById('nav-prev');
-const navNextBtn = document.getElementById('nav-next');
-const navModeSelect = document.getElementById('nav-mode-select');
-const homeBtn = document.querySelector('.home-btn');
+const elements = {
+    homeView: document.getElementById('home-view'),
+    readerView: document.getElementById('reader-view'),
+    gridContainer: document.getElementById('grid-container'),
+    contentContainer: document.getElementById('content-container'),
+    headerTitle: document.getElementById('header-title'),
+    homeBtnContainer: document.getElementById('home-btn-container'),
+    settingsOverlay: document.getElementById('settings-overlay'),
+    tipsModal: document.getElementById('tips-modal'),
+    navPrev: document.getElementById('nav-prev'),
+    navNext: document.getElementById('nav-next'),
+    fontSizeInput: document.getElementById('font-size-input'),
+    navModeSelect: document.getElementById('nav-mode-select'),
+    languageSelect: document.getElementById('language-select')
+};
 
 // Initialization
 function init() {
-    loadSettings();
-    applySettings();
-    applyNavMode(); // Apply initial nav mode
-    renderHomeButtons();
+    try {
+        if (typeof window.wudaseData === 'undefined') {
+            throw new Error('wudaseData is not loaded');
+        }
+        console.log('Initializing app...');
+        loadSettings();
+        applySettings();
+        renderHome();
 
-    // Check for first launch
-    if (!state.settings.dontShowTips) {
-        setTimeout(() => {
-            tipsModal.classList.add('show');
-        }, 1000);
+        // Event Listeners
+        setupNavigation();
+        setupSwipe();
+        setupKeyboard();
+
+        // First Launch Tips
+        if (!state.settings.dontShowTips) {
+            setTimeout(() => elements.tipsModal.classList.add('active'), 1000);
+        }
+    } catch (e) {
+        console.error('Initialization error:', e);
+        alert('App Error: ' + e.message);
     }
-
-    // Event Listeners
-    setupSwipe();
-    setupKeyboardNav();
-    setupHomeSwipe();
 }
 
-// Settings Management
+// Rendering
+function renderHome() {
+    elements.gridContainer.innerHTML = '';
+    wudaseData.days.forEach(day => {
+        const btn = document.createElement('div');
+        btn.className = 'grid-btn';
+        btn.textContent = day.title[state.settings.language];
+        btn.onclick = () => openPage(day.id);
+        elements.gridContainer.appendChild(btn);
+    });
+}
+
+function renderPage(pageId) {
+    const day = wudaseData.days.find(d => d.id === pageId);
+    if (!day) return;
+
+    // Update Title
+    elements.headerTitle.textContent = day.title[state.settings.language];
+
+    // Update Content with Animation
+    const contentHtml = `<div class="page active">${day.content[state.settings.language]}</div>`;
+    elements.contentContainer.innerHTML = contentHtml;
+
+    // Scroll to top
+    elements.readerView.scrollTop = 0;
+}
+
+// Navigation
+function openPage(pageId) {
+    state.currentView = 'reader';
+    state.currentPageId = pageId;
+
+    renderPage(pageId);
+
+    elements.homeView.classList.remove('active');
+    elements.readerView.classList.add('active');
+    elements.homeBtnContainer.classList.add('visible');
+
+    updateNavButtons();
+}
+
+function goHome() {
+    state.currentView = 'home';
+    state.currentPageId = null;
+
+    elements.readerView.classList.remove('active');
+    elements.homeView.classList.add('active');
+    elements.homeBtnContainer.classList.remove('visible');
+    elements.headerTitle.textContent = 'Wudase Mariam';
+
+    // Hide nav buttons
+    elements.navPrev.classList.remove('visible');
+    elements.navNext.classList.remove('visible');
+}
+
+function nextPage() {
+    if (!state.currentPageId) return;
+    const currentIndex = wudaseData.days.findIndex(d => d.id === state.currentPageId);
+    if (currentIndex < wudaseData.days.length - 1) {
+        openPage(wudaseData.days[currentIndex + 1].id);
+    }
+}
+
+function prevPage() {
+    if (!state.currentPageId) return;
+    const currentIndex = wudaseData.days.findIndex(d => d.id === state.currentPageId);
+    if (currentIndex > 0) {
+        openPage(wudaseData.days[currentIndex - 1].id);
+    }
+}
+
+// Settings Logic
+function openSettings() {
+    elements.settingsOverlay.classList.add('active');
+    // Sync UI
+    elements.fontSizeInput.value = state.settings.fontSize;
+    elements.navModeSelect.value = state.settings.navMode;
+    elements.languageSelect.value = state.settings.language;
+}
+
+function closeSettings() {
+    elements.settingsOverlay.classList.remove('active');
+}
+
+function setLanguage(lang) {
+    state.settings.language = lang;
+    saveSettings();
+    renderHome(); // Re-render home titles
+    if (state.currentPageId) renderPage(state.currentPageId); // Re-render current page
+}
+
+function setFontSize(size) {
+    state.settings.fontSize = size;
+    document.documentElement.style.setProperty('--font-size', size + 'px');
+    saveSettings();
+}
+
+function setTextColor(color) {
+    state.settings.textColor = color;
+    document.documentElement.style.setProperty('--text-color', color);
+    saveSettings();
+}
+
+function setNavMode(mode) {
+    state.settings.navMode = mode;
+    saveSettings();
+    updateNavButtons();
+}
+
+function resetSettings() {
+    state.settings = {
+        language: 'geez',
+        textColor: '#1d3557',
+        fontSize: 18,
+        navMode: 'swipe',
+        dontShowTips: false
+    };
+    saveSettings();
+    applySettings();
+    // Update UI inputs
+    elements.fontSizeInput.value = 18;
+    elements.navModeSelect.value = 'swipe';
+    elements.languageSelect.value = 'geez';
+}
+
+function updateNavButtons() {
+    if (state.currentView === 'reader' && state.settings.navMode === 'buttons') {
+        elements.navPrev.classList.add('visible');
+        elements.navNext.classList.add('visible');
+    } else {
+        elements.navPrev.classList.remove('visible');
+        elements.navNext.classList.remove('visible');
+    }
+}
+
+// Persistence
 function loadSettings() {
     const saved = localStorage.getItem('wudaseSettings');
     if (saved) {
@@ -67,253 +199,67 @@ function loadSettings() {
 
 function saveSettings() {
     localStorage.setItem('wudaseSettings', JSON.stringify(state.settings));
-    applySettings();
 }
 
 function applySettings() {
-    const r = document.documentElement;
-    r.style.setProperty('--text-color', state.settings.textColor);
-    r.style.setProperty('--font-size', state.settings.fontSize + 'px');
-    r.style.setProperty('--header-bg', state.settings.headerColor);
-    r.style.setProperty('--bold-text', state.settings.boldColor);
-
-    // Update select value
-    if (navModeSelect) navModeSelect.value = state.settings.navMode || 'swipe';
+    document.documentElement.style.setProperty('--font-size', state.settings.fontSize + 'px');
+    document.documentElement.style.setProperty('--text-color', state.settings.textColor);
 }
 
-function resetSettings() {
-    state.settings = {
-        textColor: '#000000',
-        fontSize: 16,
-        headerColor: 'rgba(255, 0, 0, 0.85)',
-        boldColor: '#ff0000',
-        dontShowTips: false,
-        navMode: 'swipe'
-    };
-    saveSettings();
-    // Update UI controls
-    document.getElementById('font-size-input').value = 16;
-    if (navModeSelect) navModeSelect.value = 'swipe';
-    applyNavMode();
-    // Reset color selections visually (simplified)
-}
-
-// Navigation
-function renderHomeButtons() {
-    const grid = document.querySelector('.grid-container');
-    grid.innerHTML = '';
-    state.pages.forEach((page, index) => {
-        const btn = document.createElement('div');
-        btn.className = 'nav-btn';
-        btn.textContent = page.title;
-        btn.onclick = () => openPage(index);
-        grid.appendChild(btn);
-    });
-}
-
-function openPage(index) {
-    state.currentPageIndex = index;
-    updateHeader();
-
-    // Hide all pages
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-
-    // Show selected page
-    const pageId = state.pages[index].id;
-    const pageEl = document.getElementById(pageId);
-    if (pageEl) {
-        pageEl.classList.add('active');
-        // Reset scroll
-        contentContainer.scrollTop = 0;
-    }
-
-    // Switch View
-    homeView.classList.remove('active');
-    readerView.classList.add('active');
-
-    // Show/Hide nav buttons based on mode
-    updateNavButtonsVisibility();
-}
-
-function goHome() {
-    readerView.classList.remove('active');
-    settingsView.classList.remove('active');
-    homeView.classList.add('active');
-    headerTitle.textContent = 'Wudase Mariam';
-
-    // Always hide nav buttons on home
-    navPrevBtn.style.display = 'none';
-    navNextBtn.style.display = 'none';
-}
-
-function openSettings() {
-    settingsView.classList.add('active');
-}
-
-function closeSettings() {
-    settingsView.classList.remove('active');
-}
-
-function updateHeader() {
-    headerTitle.textContent = state.pages[state.currentPageIndex].title;
-}
-
-// Swipe Logic
-function setupSwipe() {
-    let touchStartX = 0;
-    let touchEndX = 0;
-    const minSwipeDistance = 50;
-
-    contentContainer.addEventListener('touchstart', e => {
-        touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
-
-    contentContainer.addEventListener('touchend', e => {
-        touchEndX = e.changedTouches[0].screenX;
-        handleSwipe();
-    }, { passive: true });
-
-    function handleSwipe() {
-        // Only allow screen swipe if mode is 'swipe'
-        if (state.settings.navMode !== 'swipe') return;
-
-        const distance = touchEndX - touchStartX;
-
-        if (Math.abs(distance) < minSwipeDistance) return;
-
-        if (distance < 0) {
-            // Swipe Left -> Next Page
-            nextPage();
-        } else {
-            // Swipe Right -> Previous Page
-            prevPage();
-        }
-    }
-}
-
-// Keyboard Navigation
-function setupKeyboardNav() {
-    document.addEventListener('keydown', (e) => {
-        // Only navigate if reader view is active
-        if (!readerView.classList.contains('active')) return;
-
-        if (e.key === 'ArrowRight') {
-            nextPage();
-        } else if (e.key === 'ArrowLeft') {
-            prevPage();
-        }
-    });
-}
-
-// Home Button Swipe
-function setupHomeSwipe() {
+// Input Handlers
+function setupNavigation() {
+    // Home Button Swipe Logic
     let startX = 0;
-    let endX = 0;
-    const minDistance = 30;
+    const homeBtn = document.querySelector('.home-btn');
 
     homeBtn.addEventListener('touchstart', e => {
-        startX = e.changedTouches[0].screenX;
+        startX = e.touches[0].clientX;
     }, { passive: true });
 
     homeBtn.addEventListener('touchend', e => {
-        endX = e.changedTouches[0].screenX;
-        handleHomeSwipe();
+        if (state.settings.navMode !== 'home-swipe') return;
+        const diff = e.changedTouches[0].clientX - startX;
+        if (Math.abs(diff) > 50) {
+            if (diff < 0) nextPage();
+            else prevPage();
+        }
+    }, { passive: true });
+}
+
+function setupSwipe() {
+    let startX = 0;
+    document.addEventListener('touchstart', e => {
+        startX = e.touches[0].clientX;
     }, { passive: true });
 
-    function handleHomeSwipe() {
-        if (state.settings.navMode !== 'home-swipe') return;
+    document.addEventListener('touchend', e => {
+        if (state.settings.navMode !== 'swipe') return;
+        // Ignore if touching settings or buttons
+        if (e.target.closest('.settings-card') || e.target.closest('.nav-arrow-btn')) return;
 
-        const distance = endX - startX;
-        if (Math.abs(distance) < minDistance) return;
-
-        if (distance < 0) {
-            nextPage();
-        } else {
-            prevPage();
+        const diff = e.changedTouches[0].clientX - startX;
+        if (Math.abs(diff) > 50) {
+            if (diff < 0) nextPage();
+            else prevPage();
         }
-    }
+    }, { passive: true });
 }
 
-function nextPage() {
-    if (state.currentPageIndex < state.pages.length - 1) {
-        animatePageChange('next');
-    }
+function setupKeyboard() {
+    document.addEventListener('keydown', e => {
+        if (state.currentView !== 'reader') return;
+        if (e.key === 'ArrowRight') nextPage();
+        if (e.key === 'ArrowLeft') prevPage();
+    });
 }
 
-function prevPage() {
-    if (state.currentPageIndex > 0) {
-        animatePageChange('prev');
-    }
-}
-
-function animatePageChange(direction) {
-    const currentId = state.pages[state.currentPageIndex].id;
-    const currentEl = document.getElementById(currentId);
-
-    const newIndex = direction === 'next' ? state.currentPageIndex + 1 : state.currentPageIndex - 1;
-    const newId = state.pages[newIndex].id;
-    const newEl = document.getElementById(newId);
-
-    if (!newEl) return;
-
-    // Animation classes
-    const exitClass = direction === 'next' ? 'slide-left-exit' : 'slide-right-exit';
-    const enterClass = direction === 'next' ? 'slide-left-enter' : 'slide-right-enter';
-
-    currentEl.classList.add(exitClass);
-    newEl.classList.add(enterClass);
-    newEl.classList.add('active');
-
-    setTimeout(() => {
-        currentEl.classList.remove('active', exitClass);
-        newEl.classList.remove(enterClass);
-        state.currentPageIndex = newIndex;
-        updateHeader();
-        contentContainer.scrollTop = 0;
-    }, 300);
-}
-
-// Tips Modal
 function closeTips() {
-    const checkbox = document.getElementById('dont-ask-checkbox');
-    if (checkbox.checked) {
+    elements.tipsModal.classList.remove('active');
+    if (document.getElementById('dont-ask-checkbox').checked) {
         state.settings.dontShowTips = true;
         saveSettings();
     }
-    tipsModal.classList.remove('show');
 }
 
-// Settings UI Handlers
-function setTextColor(color) {
-    state.settings.textColor = color;
-    saveSettings();
-}
-
-function setFontSize(size) {
-    state.settings.fontSize = size;
-    saveSettings();
-}
-
-function setNavMode(mode) {
-    state.settings.navMode = mode;
-    saveSettings();
-    applyNavMode();
-}
-
-function applyNavMode() {
-    updateNavButtonsVisibility();
-    // Logic for enabling/disabling swipe listeners is handled inside the handlers themselves
-    // by checking state.settings.navMode
-}
-
-function updateNavButtonsVisibility() {
-    if (readerView.classList.contains('active') && state.settings.navMode === 'buttons') {
-        navPrevBtn.style.display = 'flex';
-        navNextBtn.style.display = 'flex';
-    } else {
-        navPrevBtn.style.display = 'none';
-        navNextBtn.style.display = 'none';
-    }
-}
-
-window.addEventListener('DOMContentLoaded', init);
+// Start
+document.addEventListener('DOMContentLoaded', init);

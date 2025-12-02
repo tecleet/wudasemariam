@@ -3,20 +3,125 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <div class="modal-title">Welcome!</div>
-    <div class="modal-text">Swipe left or right to navigate between days. Use the settings icon to customize
-        your experience.</div>
-    <button class="modal-btn" onclick="closeTips()">Got it</button>
-    <div class="dont-show">
-        <input type="checkbox" id="dont-ask-checkbox">
-        <label for="dont-ask-checkbox">Don't ask again</label>
-    </div>
-    </div>
+    <title>Wudase Mariam</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Floating Header -->
+    <div class="floating-header">
+        <div id="header-title" class="header-title">Wudase Mariam</div>
+        <div class="settings-icon" onclick="openSettings()">
+            <!-- Settings SVG Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path
+                    d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z">
+                </path>
+                <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+        </div>
     </div>
 
+    <!-- Navigation Buttons -->
+    <div id="nav-prev" class="nav-arrow-btn prev" onclick="prevPage()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+    </div>
+    <div id="nav-next" class="nav-arrow-btn next" onclick="nextPage()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+    </div>
+
+    <!-- Home View -->
+    <div id="home-view" class="view active">
+        <div id="grid-container" class="grid-container">
+            <!-- Injected by JS -->
+        </div>
+    </div>
+
+    <!-- Reader View -->
+    <div id="reader-view" class="view">
+        <div id="content-container" class="content-container">
+            <!-- Injected by JS -->
+        </div>
+    </div>
+
+    <!-- Floating Home Button -->
+    <div id="home-btn-container" class="home-btn-container">
+        <div class="home-btn" onclick="goHome()">
+            <div class="home-circle"></div>
+        </div>
+    </div>
+
+    <!-- Settings Overlay -->
+    <div id="settings-overlay" class="settings-overlay">
+        <div class="settings-card">
+            <div class="settings-header">
+                <h2>Settings</h2>
+                <div class="close-btn" onclick="closeSettings()">&times;</div>
+            </div>
+
+            <div class="setting-group">
+                <label class="setting-label">Language</label>
+                <select id="language-select" onchange="setLanguage(this.value)">
+                    <option value="geez">Geez (ግዕዝ)</option>
+                    <option value="amharic">Amharic (አማርኛ)</option>
+                    <option value="english">English</option>
+                </select>
+            </div>
+
+            <div class="setting-group">
+                <label class="setting-label">Text Color</label>
+                <div class="color-options">
+                    <div class="color-circle" style="background: #1d3557" onclick="setTextColor('#1d3557')"></div>
+                    <div class="color-circle" style="background: #000000" onclick="setTextColor('#000000')"></div>
+                    <div class="color-circle" style="background: #457b9d" onclick="setTextColor('#457b9d')"></div>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <label class="setting-label">Font Size</label>
+                <input type="range" id="font-size-input" min="14" max="28" value="18" oninput="setFontSize(this.value)">
+            </div>
+
+            <div class="setting-group">
+                <label class="setting-label">Navigation Mode</label>
+                <select id="nav-mode-select" onchange="setNavMode(this.value)">
+                    <option value="swipe">Swipe Screen</option>
+                    <option value="buttons">On-screen Buttons</option>
+                    <option value="home-swipe">Home Button Swipe</option>
+                </select>
+            </div>
+
+            <button class="action-btn reset-btn" onclick="resetSettings()">Reset to Default</button>
+        </div>
+    </div>
+
+    <!-- Tips Modal -->
+    <div id="tips-modal" class="tips-modal">
+        <h3>Welcome!</h3>
+        <p>Swipe left or right to navigate between days. Use the settings icon to customize language and appearance.</p>
+        <button onclick="closeTips()">Got it</button>
+        <div style="margin-top: 15px; font-size: 0.9rem;">
+            <input type="checkbox" id="dont-ask-checkbox">
+            <label for="dont-ask-checkbox">Don't ask again</label>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="data.js"></script>
     <script src="script.js"></script>
-    </body>
+</body>
 
 </html>
